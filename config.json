@@ -1,0 +1,39 @@
+{
+  "estaciones": [
+    {"id": "MER", "nombre": "Merced", "latitud": 19.42461, "longitud": -99.119594},
+    {"id": "CCA", "nombre": "Centro de Ciencias de la Atmósfera", "latitud": 19.326111, "longitud": -99.176111}
+  ],
+  "contaminantes": ["O3", "PM2.5", "NO2", "CO"],
+  "anio_inicio": 2023,
+  "anio_fin": 2025,
+  "desfase_utc_simat": -6,
+  "rangos_validos": {
+    "o3": [0, 500],
+    "pm25": [0, 1000],
+    "pm10": [0, 1500],
+    "no2": [0, 500],
+    "co": [0, 50],
+    "so2": [0, 500],
+    "temperatura": [-15, 45],
+    "humedad": [0, 100],
+    "precipitacion": [0, 200],
+    "velocidad_viento": [0, 200]
+  },
+  "carpetas": {
+    "crudos": "datos/crudos",
+    "procesados": "datos/procesados",
+    "graficas": "graficas",
+    "logs": "logs"
+  },
+  "red": {
+    "reintentos": 4,
+    "espera_segundos": 10,
+    "timeout_conexion": 30,
+    "timeout_lectura": 600,
+    "pausa_entre_solicitudes": 1
+  },
+  "graficas": {
+    "serie": {"estacion": "MER", "variable": "o3", "inicio": "2025-04-01", "fin": "2025-04-30"},
+    "dispersion": {"estacion": "MER", "x": "temperatura", "y": "o3"}
+  }
+}

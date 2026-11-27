@@ -1,0 +1,8 @@
+datos/
+graficas/
+logs/
+__pycache__/
+*.pyc
+.venv/
+*.tmp
+.DS_Store
