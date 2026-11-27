@@ -1,11 +1,10 @@
 PIPELINE DE CALIDAD DEL AIRE Y METEOROLOGÍA DE LA CDMX
 
-¿De qué se trata?
+
 El objetivo de la actividad es construir un pipeline en Python que, con un solo comando,
 descargue los datos horarios de contaminantes del SIMAT (Sistema de Monitoreo Atmosférico
 de la Ciudad de México) y el clima histórico de Open-Meteo, los limpie, los valide y los
-junte en un solo CSV con una fila por hora. Todo sin descargar nada a mano.
-
+junte en un solo CSV con una fila por hora. 
 Lo armé para las estaciones Merced (MER) y Centro de Ciencias de la Atmósfera (CCA),
 con O3, PM2.5, NO2 y CO, de 2023 a 2025.
 
@@ -13,8 +12,6 @@ Para correrlo
   pip install -r requirements.txt
   python pipeline.py
 
-La primera vez tarda unos minutos porque el servidor del SIMAT es lento. Los datos,
-gráficas y logs se crean solos; por eso no están en el repositorio.
 
 Los módulos
   pipeline.py           Es el que se ejecuta. Llama a los demás módulos en orden.
