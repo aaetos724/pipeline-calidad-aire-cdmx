@@ -15,6 +15,8 @@ from importlib.metadata import version
 from logging.handlers import RotatingFileHandler
 from pathlib import Path
 
+import pandas as pd
+
 from modulos.almacenamiento import guardar_csv, guardar_json, guardar_texto
 from modulos.conexion import ahora_utc, consultas, crear_sesion
 from modulos.configuracion import cargar_configuracion
@@ -32,7 +34,7 @@ from modulos.validacion import (
     resumir_disponibilidad, verificar_estaciones, verificar_integracion,
     verificar_tipos, verificar_unidades,
 )
-from modulos.visualizacion import graficar_dispersion, graficar_serie
+from modulos.visualizacion import graficar_dispersion, graficar_serie, interpretar_graficas
 
 
 CARPETA_PROYECTO = Path(__file__).resolve().parent
@@ -50,6 +52,40 @@ def configurar_registro(carpeta_logs):
         handlers=[archivo, logging.StreamHandler()],
         force=True,
     )
+
+
+DESCRIPCIONES = {
+    "o3": "Concentración horaria de ozono",
+    "pm25": "Concentración horaria de partículas PM2.5",
+    "pm10": "Concentración horaria de partículas PM10",
+    "no2": "Concentración horaria de dióxido de nitrógeno",
+    "co": "Concentración horaria de monóxido de carbono",
+    "so2": "Concentración horaria de dióxido de azufre",
+    "temperatura": "Temperatura del aire a 2 m (reanálisis Open-Meteo)",
+    "humedad": "Humedad relativa a 2 m (reanálisis Open-Meteo)",
+    "precipitacion": "Precipitación horaria (reanálisis Open-Meteo)",
+    "velocidad_viento": "Velocidad del viento a 10 m (reanálisis Open-Meteo)",
+}
+
+def armar_diccionario(integrado, config):
+    """Describe cada columna del CSV final: tipo, unidad y significado de los faltantes."""
+    unidades = {NOMBRES_CONTAMINANTES[c]: UNIDAD_ESPERADA[c] for c in config["contaminantes"]}
+    unidades.update({nombre: unidad for nombre, unidad in VARIABLES.values()})
+    filas = [
+        {"columna": "fecha_hora_utc", "tipo": str(integrado["fecha_hora_utc"].dtype), "unidad": "UTC",
+         "descripcion": "Marca de tiempo en UTC. En el SIMAT es el final de la hora promediada (hora local + 6 h); en Open-Meteo es la marca horaria de la API en GMT.",
+         "valor_faltante": "No hay faltantes: es la malla horaria completa del periodo."},
+        {"columna": "estacion", "tipo": "texto", "unidad": "",
+         "descripcion": "Clave de la estación del SIMAT.", "valor_faltante": "No hay faltantes."},
+    ]
+    for columna in [c for c in integrado.columns if c in unidades]:
+        origen = "SIMAT" if columna in unidades and columna not in {v[0] for v in VARIABLES.values()} else "Open-Meteo"
+        filas.append({
+            "columna": columna, "tipo": "decimal", "unidad": unidades[columna],
+            "descripcion": DESCRIPCIONES[columna],
+            "valor_faltante": f"Celda vacía: hora sin dato válido de {origen} o valor fuera de rango. No es cero.",
+        })
+    return pd.DataFrame(filas)
 
 
 def procesar_contaminantes(crudos, config, estaciones):
@@ -236,6 +272,7 @@ def ejecutar_pipeline(config, usar_cache):
     salida = procesados / "calidad_aire_meteorologia_cdmx.csv"
     guardar_csv(integrado, salida)
     guardar_csv(disponibilidad, procesados / "disponibilidad.csv")
+    guardar_csv(armar_diccionario(integrado, config), procesados / "diccionario_datos.csv")
     faltan = {"simat": sin_simat, "meteo": sin_meteo, "guardadas": len(integrado)}
     escribir_resumen(
         config, conteos_simat, conteos_meteo, horas, faltan, celdas, disponibilidad,
@@ -245,12 +282,14 @@ def ejecutar_pipeline(config, usar_cache):
     graficas = config["rutas"]["graficas"]
     graficar_serie(integrado, config["graficas"]["serie"], nombres, graficas / "serie_temporal.png")
     graficar_dispersion(integrado, config["graficas"]["dispersion"], nombres, graficas / "dispersion.png")
+    interpretar_graficas(integrado, config["graficas"], nombres, graficas / "interpretacion_graficas.txt")
 
     archivos = {
         "calidad_aire_meteorologia_cdmx.csv": len(integrado),
         "contaminantes_simat.csv": len(contaminantes),
         "meteorologia_open_meteo.csv": len(meteorologia),
         "disponibilidad.csv": len(disponibilidad),
+        "diccionario_datos.csv": len(columnas) + len(VARIABLES_METEO) + 2,
     }
     metadatos = armar_metadatos(config, inicio_ejecucion, celdas, archivos)
     guardar_json(metadatos, procesados / "metadatos_adquisicion.json")
@@ -290,3 +329,4 @@ def main():
 
 if __name__ == "__main__":
     raise SystemExit(main())
+

@@ -1,5 +1,5 @@
 PIPELINE DE CALIDAD DEL AIRE Y METEOROLOGÍA DE LA CDMX
-
+=======================================================================================================================
 
 El objetivo de la actividad es construir un pipeline en Python que, con un solo comando,
 descargue los datos horarios de contaminantes del SIMAT (Sistema de Monitoreo Atmosférico
@@ -8,9 +8,42 @@ junte en un solo CSV con una fila por hora.
 Lo armé para las estaciones Merced (MER) y Centro de Ciencias de la Atmósfera (CCA),
 con O3, PM2.5, NO2 y CO, de 2023 a 2025.
 
-Para correrlo
+1. REQUISITOS
+-------------
+- Python 3.11 o superior (probado con Python 3.12).
+- Conexión a internet.
+- Las dependencias de requirements.txt: pandas, requests, matplotlib y beautifulsoup4.
+
+
+2. INSTALACIÓN
+--------------
+  python -m venv .venv
+  Windows:      .venv\Scripts\activate
+  Linux/macOS:  source .venv/bin/activate
   pip install -r requirements.txt
+
+3. EJECUCIÓN
+------------
   python pipeline.py
+
+Parámetros de terminal (todos opcionales):
+  --config RUTA    Archivo de configuración. Por defecto, config.json junto a pipeline.py.
+  --sin-cache      Vuelve a descargar todo aunque ya existan archivos en datos/crudos.
+
+Ejemplos:
+  python pipeline.py
+  python pipeline.py --sin-cache
+  python pipeline.py --config otra_configuracion.json
+
+Códigos de salida: 0 si terminó bien, 1 si hubo un error (el motivo queda en la terminal y
+en logs/pipeline.log).
+
+La primera ejecución descarga los tres años y puede tardar varios minutos, porque el
+pipeline espera entre solicitudes para respetar a los servidores. Las siguientes reutilizan
+datos/crudos si existen (caché).
+
+Para cambiar la estación, los contaminantes o el periodo solo se edita config.json; no hace
+falta tocar el código.
 
 
 Los módulos

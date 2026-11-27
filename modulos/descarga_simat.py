@@ -128,6 +128,8 @@ def descargar_contaminantes(sesion, config, usar_cache):
         else:
             logging.info("Año %d sin archivo anual. Se consulta el formulario.", anio)
             datos = descargar_formulario(sesion, anio, config, usar_cache)
+        if datos.empty:
+            raise RuntimeError(f"El año {anio} no tiene registros de las estaciones y contaminantes configurados.")
         logging.info("Año %d: %d registros (%s).", anio, len(datos), datos["fuente"].iloc[0])
         partes.append(datos)
     return pd.concat(partes, ignore_index=True)[COLUMNAS]
